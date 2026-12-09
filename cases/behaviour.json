@@ -1,0 +1,2353 @@
+{
+ "cases": [
+  {
+   "id": "retry/429-then-ok",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 2
+   },
+   "script": [
+    {
+     "status": 429,
+     "headers": {
+      "retry-after-ms": "50",
+      "retry-after": "1"
+     },
+     "json": {
+      "error": {
+       "code": "rate_limited",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#rate_limited"
+      }
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "object": "system",
+      "id": "sys_1"
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.get",
+    "path": [
+     "sys_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "request_count": 2,
+    "result": {
+     "ok": true,
+     "value": {
+      "id": "sys_1"
+     }
+    },
+    "max_elapsed": 0.9
+   }
+  },
+  {
+   "id": "retry/503-twice-then-ok",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 2
+   },
+   "script": [
+    {
+     "status": 503,
+     "headers": {
+      "retry-after-ms": "50",
+      "retry-after": "1"
+     },
+     "json": {
+      "error": {
+       "code": "service_unavailable",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#service_unavailable"
+      }
+     }
+    },
+    {
+     "status": 503,
+     "headers": {
+      "retry-after-ms": "50",
+      "retry-after": "1"
+     },
+     "json": {
+      "error": {
+       "code": "service_unavailable",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#service_unavailable"
+      }
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "object": "system",
+      "id": "sys_1"
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.get",
+    "path": [
+     "sys_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "request_count": 3,
+    "result": {
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "retry/gives-up-after-max",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 2
+   },
+   "script": [
+    {
+     "status": 503,
+     "headers": {
+      "retry-after-ms": "50",
+      "retry-after": "1"
+     },
+     "json": {
+      "error": {
+       "code": "service_unavailable",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#service_unavailable"
+      }
+     }
+    },
+    {
+     "status": 503,
+     "headers": {
+      "retry-after-ms": "50",
+      "retry-after": "1"
+     },
+     "json": {
+      "error": {
+       "code": "service_unavailable",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#service_unavailable"
+      }
+     }
+    },
+    {
+     "status": 503,
+     "headers": {
+      "retry-after-ms": "50",
+      "retry-after": "1"
+     },
+     "json": {
+      "error": {
+       "code": "service_unavailable",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#service_unavailable"
+      }
+     }
+    },
+    {
+     "status": 503,
+     "headers": {
+      "retry-after-ms": "50",
+      "retry-after": "1"
+     },
+     "json": {
+      "error": {
+       "code": "service_unavailable",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#service_unavailable"
+      }
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.get",
+    "path": [
+     "sys_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "request_count": 3,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "ServiceUnavailableError"
+     }
+    }
+   }
+  },
+  {
+   "id": "retry/write-keeps-its-idempotency-key",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 2
+   },
+   "script": [
+    {
+     "status": 500,
+     "headers": {
+      "retry-after-ms": "50",
+      "retry-after": "1"
+     },
+     "json": {
+      "error": {
+       "code": "internal_error",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#internal_error"
+      }
+     }
+    },
+    {
+     "status": 529,
+     "headers": {
+      "retry-after-ms": "50",
+      "retry-after": "1"
+     },
+     "json": {
+      "error": {
+       "code": "overloaded",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#overloaded"
+      }
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "object": "system",
+      "id": "sys_1"
+     }
+    }
+   ],
+   "call": {
+    "operation": "webhooks.create",
+    "path": [],
+    "params": {
+     "url": "https://hooks.example.com/k",
+     "events": [
+      "certificate.issued"
+     ]
+    }
+   },
+   "expect": {
+    "request_count": 3,
+    "same_idempotency_key": true,
+    "result": {
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "retry/max-retries-zero",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 0
+   },
+   "script": [
+    {
+     "status": 503,
+     "headers": {
+      "retry-after-ms": "50",
+      "retry-after": "1"
+     },
+     "json": {
+      "error": {
+       "code": "service_unavailable",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#service_unavailable"
+      }
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "object": "system",
+      "id": "sys_1"
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.get",
+    "path": [
+     "sys_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "request_count": 1,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "ServiceUnavailableError"
+     }
+    }
+   }
+  },
+  {
+   "id": "retry/never-on-400",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 2
+   },
+   "script": [
+    {
+     "status": 400,
+     "json": {
+      "error": {
+       "code": "refused",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#refused"
+      }
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "object": "system",
+      "id": "sys_1"
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.get",
+    "path": [
+     "sys_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "request_count": 1,
+    "result": {
+     "ok": false
+    }
+   }
+  },
+  {
+   "id": "retry/never-on-401",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 2
+   },
+   "script": [
+    {
+     "status": 401,
+     "json": {
+      "error": {
+       "code": "refused",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#refused"
+      }
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "object": "system",
+      "id": "sys_1"
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.get",
+    "path": [
+     "sys_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "request_count": 1,
+    "result": {
+     "ok": false
+    }
+   }
+  },
+  {
+   "id": "retry/never-on-402",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 2
+   },
+   "script": [
+    {
+     "status": 402,
+     "json": {
+      "error": {
+       "code": "refused",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#refused"
+      }
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "object": "system",
+      "id": "sys_1"
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.get",
+    "path": [
+     "sys_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "request_count": 1,
+    "result": {
+     "ok": false
+    }
+   }
+  },
+  {
+   "id": "retry/never-on-403",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 2
+   },
+   "script": [
+    {
+     "status": 403,
+     "json": {
+      "error": {
+       "code": "refused",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#refused"
+      }
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "object": "system",
+      "id": "sys_1"
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.get",
+    "path": [
+     "sys_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "request_count": 1,
+    "result": {
+     "ok": false
+    }
+   }
+  },
+  {
+   "id": "retry/never-on-404",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 2
+   },
+   "script": [
+    {
+     "status": 404,
+     "json": {
+      "error": {
+       "code": "refused",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#refused"
+      }
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "object": "system",
+      "id": "sys_1"
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.get",
+    "path": [
+     "sys_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "request_count": 1,
+    "result": {
+     "ok": false
+    }
+   }
+  },
+  {
+   "id": "retry/never-on-409",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 2
+   },
+   "script": [
+    {
+     "status": 409,
+     "json": {
+      "error": {
+       "code": "refused",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#refused"
+      }
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "object": "system",
+      "id": "sys_1"
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.get",
+    "path": [
+     "sys_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "request_count": 1,
+    "result": {
+     "ok": false
+    }
+   }
+  },
+  {
+   "id": "retry/never-on-422",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 2
+   },
+   "script": [
+    {
+     "status": 422,
+     "json": {
+      "error": {
+       "code": "refused",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#refused"
+      }
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "object": "system",
+      "id": "sys_1"
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.get",
+    "path": [
+     "sys_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "request_count": 1,
+    "result": {
+     "ok": false
+    }
+   }
+  },
+  {
+   "id": "retry/should-retry-false-wins",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 2
+   },
+   "script": [
+    {
+     "status": 503,
+     "headers": {
+      "x-widar-should-retry": "false",
+      "retry-after-ms": "50"
+     },
+     "json": {
+      "error": {
+       "code": "service_unavailable",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#service_unavailable"
+      }
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "object": "system",
+      "id": "sys_1"
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.get",
+    "path": [
+     "sys_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "request_count": 1,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "ServiceUnavailableError"
+     }
+    }
+   }
+  },
+  {
+   "id": "retry/should-retry-true-wins",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 2
+   },
+   "script": [
+    {
+     "status": 409,
+     "headers": {
+      "x-widar-should-retry": "true",
+      "retry-after-ms": "50"
+     },
+     "json": {
+      "error": {
+       "code": "idempotency_in_progress",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#idempotency_in_progress"
+      }
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "object": "system",
+      "id": "sys_1"
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.get",
+    "path": [
+     "sys_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "request_count": 2,
+    "result": {
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "retry/408-retried",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 2
+   },
+   "script": [
+    {
+     "status": 408,
+     "headers": {
+      "retry-after-ms": "50"
+     },
+     "json": {
+      "error": {
+       "code": "request_timeout",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#request_timeout"
+      }
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "object": "system",
+      "id": "sys_1"
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.get",
+    "path": [
+     "sys_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "request_count": 2,
+    "result": {
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "retry/waits-retry-after-seconds",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 2
+   },
+   "script": [
+    {
+     "status": 429,
+     "headers": {
+      "retry-after": "1"
+     },
+     "json": {
+      "error": {
+       "code": "rate_limited",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#rate_limited"
+      }
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "object": "system",
+      "id": "sys_1"
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.get",
+    "path": [
+     "sys_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "request_count": 2,
+    "min_elapsed": 0.95,
+    "max_elapsed": 3.0,
+    "result": {
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "retry/retry-after-ms-preferred",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 2
+   },
+   "script": [
+    {
+     "status": 429,
+     "headers": {
+      "retry-after": "5",
+      "retry-after-ms": "100"
+     },
+     "json": {
+      "error": {
+       "code": "rate_limited",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#rate_limited"
+      }
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "object": "system",
+      "id": "sys_1"
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.get",
+    "path": [
+     "sys_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "request_count": 2,
+    "max_elapsed": 2.0,
+    "result": {
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "retry/backoff-without-a-wait",
+   "about": "no Retry-After: waits about half a second before the second attempt",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 1
+   },
+   "script": [
+    {
+     "status": 500,
+     "json": {
+      "error": {
+       "code": "internal_error",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#internal_error"
+      }
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "object": "system",
+      "id": "sys_1"
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.get",
+    "path": [
+     "sys_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "request_count": 2,
+    "min_elapsed": 0.2,
+    "max_elapsed": 2.5,
+    "result": {
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "retry/timeout-then-ok",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 2,
+    "timeout": 0.5
+   },
+   "script": [
+    {
+     "delay": 1.5,
+     "status": 200,
+     "json": {
+      "late": true
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "object": "system",
+      "id": "sys_1"
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.get",
+    "path": [
+     "sys_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "request_count": 2,
+    "result": {
+     "ok": true,
+     "value": {
+      "id": "sys_1"
+     }
+    }
+   }
+  },
+  {
+   "id": "retry/dropped-connection-then-ok",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 2
+   },
+   "script": [
+    {
+     "drop": true
+    },
+    {
+     "status": 200,
+     "json": {
+      "object": "system",
+      "id": "sys_1"
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.get",
+    "path": [
+     "sys_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "request_count": 2,
+    "result": {
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "retry/dropped-write-keeps-key",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 2
+   },
+   "script": [
+    {
+     "drop": true
+    },
+    {
+     "status": 200,
+     "json": {
+      "object": "system",
+      "id": "sys_1"
+     }
+    }
+   ],
+   "call": {
+    "operation": "keys.create",
+    "path": [],
+    "params": {
+     "name": "ci"
+    }
+   },
+   "expect": {
+    "request_count": 2,
+    "same_idempotency_key": true,
+    "result": {
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "response/numbers-as-sent",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK"
+   },
+   "script": [
+    {
+     "status": 200,
+     "json": {
+      "object": "usage",
+      "units": 12,
+      "cost_micros": 9007199254740991,
+      "share": 0.8312475,
+      "period": "month",
+      "lines": [],
+      "note": null
+     }
+    }
+   ],
+   "call": {
+    "operation": "usage.get",
+    "path": [],
+    "params": null
+   },
+   "expect": {
+    "result": {
+     "ok": true,
+     "kind": "json",
+     "value": {
+      "object": "usage",
+      "units": 12,
+      "cost_micros": 9007199254740991,
+      "share": 0.8312475,
+      "period": "month",
+      "lines": [],
+      "note": null
+     }
+    }
+   }
+  },
+  {
+   "id": "response/empty-object-kept",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK"
+   },
+   "script": [
+    {
+     "status": 200,
+     "json": {
+      "object": "evidence_pack",
+      "settings": {},
+      "tests": [],
+      "policy": {
+       "rules": {},
+       "versions": [
+        {}
+       ]
+      }
+     }
+    }
+   ],
+   "call": {
+    "operation": "evidence_packs.get",
+    "path": [
+     "evp_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "result": {
+     "ok": true,
+     "kind": "json",
+     "value": {
+      "object": "evidence_pack",
+      "settings": {},
+      "tests": [],
+      "policy": {
+       "rules": {},
+       "versions": [
+        {}
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "response/list-object",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK"
+   },
+   "script": [
+    {
+     "status": 200,
+     "json": {
+      "object": "list",
+      "items": [
+       {
+        "id": "sys_1"
+       },
+       {
+        "id": "sys_2"
+       }
+      ],
+      "next_cursor": "c2",
+      "has_more": true
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.list",
+    "path": [],
+    "params": null
+   },
+   "expect": {
+    "result": {
+     "ok": true,
+     "kind": "json",
+     "value": {
+      "object": "list",
+      "items": [
+       {
+        "id": "sys_1"
+       },
+       {
+        "id": "sys_2"
+       }
+      ],
+      "next_cursor": "c2",
+      "has_more": true
+     }
+    }
+   }
+  },
+  {
+   "id": "response/deleted",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK"
+   },
+   "script": [
+    {
+     "status": 200,
+     "json": {
+      "id": "dom_1",
+      "object": "domain",
+      "deleted": true
+     }
+    }
+   ],
+   "call": {
+    "operation": "domains.delete",
+    "path": [
+     "dom_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "result": {
+     "ok": true,
+     "value": {
+      "id": "dom_1",
+      "object": "domain",
+      "deleted": true
+     }
+    }
+   }
+  },
+  {
+   "id": "response/no-content",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK"
+   },
+   "script": [
+    {
+     "status": 204,
+     "text": ""
+    }
+   ],
+   "call": {
+    "operation": "webhook_inbox.clear",
+    "path": [],
+    "params": null
+   },
+   "expect": {
+    "result": {
+     "ok": true,
+     "kind": "json",
+     "value": null
+    }
+   }
+  },
+  {
+   "id": "response/accepted-202",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK"
+   },
+   "script": [
+    {
+     "status": 202,
+     "json": {
+      "object": "marking_batch",
+      "id": "mbt_1",
+      "state": "running"
+     }
+    }
+   ],
+   "call": {
+    "operation": "marking_batches.create",
+    "path": [],
+    "params": {
+     "system": "sys_1",
+     "uploads": [
+      "upl_00000000000000000000000000000000"
+     ]
+    }
+   },
+   "expect": {
+    "result": {
+     "ok": true,
+     "value": {
+      "state": "running"
+     }
+    }
+   }
+  },
+  {
+   "id": "response/download-bytes",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK"
+   },
+   "call": {
+    "operation": "receipts.download",
+    "path": [
+     "rcp_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "result": {
+     "ok": true,
+     "kind": "binary",
+     "base64": "JVBERi0xLjcKJW1vY2sK",
+     "content_type": "application/pdf",
+     "file_name": "receipt.pdf"
+    }
+   }
+  },
+  {
+   "id": "response/download-batch",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK"
+   },
+   "call": {
+    "operation": "marking_batches.download",
+    "path": [
+     "mbt_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "result": {
+     "ok": true,
+     "kind": "binary",
+     "content_type": "application/zip",
+     "file_name": "signed.zip"
+    }
+   }
+  },
+  {
+   "id": "config/key-from-environment",
+   "process_env": {
+    "WIDAR_API_KEY": "$OTHER_KEY",
+    "WIDAR_BASE_URL": "$MOCK"
+   },
+   "client": {},
+   "call": {
+    "operation": "systems.list",
+    "path": [],
+    "params": null
+   },
+   "expect": {
+    "requests": [
+     {
+      "headers": {
+       "authorization": "Bearer $OTHER_KEY"
+      }
+     }
+    ],
+    "result": {
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "config/argument-beats-environment",
+   "process_env": {
+    "WIDAR_API_KEY": "$OTHER_KEY",
+    "WIDAR_BASE_URL": "$CLOSED"
+   },
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK"
+   },
+   "call": {
+    "operation": "systems.list",
+    "path": [],
+    "params": null
+   },
+   "expect": {
+    "requests": [
+     {
+      "headers": {
+       "authorization": "Bearer $KEY"
+      }
+     }
+    ],
+    "result": {
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "config/empty-key-is-not-given",
+   "process_env": {
+    "WIDAR_API_KEY": "$OTHER_KEY"
+   },
+   "client": {
+    "api_key": "",
+    "base_url": "$MOCK"
+   },
+   "call": {
+    "operation": "systems.list",
+    "path": [],
+    "params": null
+   },
+   "expect": {
+    "requests": [
+     {
+      "headers": {
+       "authorization": "Bearer $OTHER_KEY"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "config/no-key-answers-401",
+   "client": {
+    "base_url": "$MOCK"
+   },
+   "call": {
+    "operation": "keys.list",
+    "path": [],
+    "params": null
+   },
+   "expect": {
+    "request_count": 1,
+    "requests": [
+     {
+      "headers": {
+       "authorization": "<absent>"
+      }
+     }
+    ],
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "AuthenticationError",
+      "status": 401,
+      "code": "authentication_required"
+     }
+    }
+   }
+  },
+  {
+   "id": "config/plain-http-refused",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "http://api.example.com"
+   },
+   "call": {
+    "operation": "systems.list",
+    "path": [],
+    "params": null
+   },
+   "expect": {
+    "request_count": 0,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "ArgumentError"
+     }
+    }
+   }
+  },
+  {
+   "id": "config/refused-base-url-keeps-its-secrets-out",
+   "about": "a plain http base URL is refused: the error names neither its user and password nor its query",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "http://agent-0d1e2f:pw-0d1e2f@api.example.com/v1?token=fake-signature-0d1e2f#0d1e2f"
+   },
+   "call": {
+    "operation": "systems.list",
+    "path": [],
+    "params": null
+   },
+   "expect": {
+    "request_count": 0,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "ArgumentError",
+      "message": "<excludes:0d1e2f>"
+     }
+    }
+   }
+  },
+  {
+   "id": "config/base-url-that-does-not-parse-is-withheld",
+   "about": "a base URL that does not parse is refused: what in it is a user or a query cannot be told, so the error names none of it past its scheme",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "https://agent-0d1e2f:pw-0d1e2f@[::1/v1?token=fake-signature-0d1e2f"
+   },
+   "call": {
+    "operation": "systems.list",
+    "path": [],
+    "params": null
+   },
+   "expect": {
+    "request_count": 0,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "ArgumentError",
+      "message": "<excludes:0d1e2f>"
+     }
+    }
+   }
+  },
+  {
+   "id": "config/negative-retries-refused",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": -1
+   },
+   "call": {
+    "operation": "systems.list",
+    "path": [],
+    "params": null
+   },
+   "expect": {
+    "request_count": 0,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "ArgumentError"
+     }
+    }
+   }
+  },
+  {
+   "id": "config/zero-timeout-refused",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "timeout": 0
+   },
+   "call": {
+    "operation": "systems.list",
+    "path": [],
+    "params": null
+   },
+   "expect": {
+    "request_count": 0,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "ArgumentError"
+     }
+    }
+   }
+  },
+  {
+   "id": "config/base-url-trailing-slash",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK/"
+   },
+   "call": {
+    "operation": "systems.list",
+    "path": [],
+    "params": null
+   },
+   "expect": {
+    "requests": [
+     {
+      "raw_path": "/v1/systems"
+     }
+    ],
+    "result": {
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "config/unknown-operation-refused",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK"
+   },
+   "call": {
+    "operation": "systems.teleport",
+    "path": [],
+    "params": null
+   },
+   "expect": {
+    "request_count": 0,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "ArgumentError"
+     }
+    }
+   }
+  },
+  {
+   "id": "config/wrong-path-count-refused",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK"
+   },
+   "call": {
+    "operation": "systems.get",
+    "path": [],
+    "params": null
+   },
+   "expect": {
+    "request_count": 0,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "ArgumentError"
+     }
+    }
+   }
+  },
+  {
+   "id": "upload/file",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK"
+   },
+   "helper": {
+    "name": "upload_file",
+    "path": "$FILES/sample.pdf"
+   },
+   "expect": {
+    "request_count": 2,
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/v1/uploads",
+      "body": {
+       "purpose": "document",
+       "files": [
+        {
+         "file_name": "sample.pdf",
+         "content_type": "application/pdf",
+         "byte_size": 592,
+         "checksum": "<regex:[A-Za-z0-9+/]{22}==>",
+         "sha256": "<regex:[A-Za-z0-9+/]{43}=>"
+        }
+       ]
+      },
+      "headers": {
+       "authorization": "Bearer $KEY",
+       "idempotency-key": "<present>"
+      }
+     },
+     {
+      "method": "PUT",
+      "path": "<prefix:/_storage/upl_>",
+      "query": {
+       "X-Signature": "mock"
+      },
+      "headers": {
+       "authorization": "<absent>",
+       "idempotency-key": "<absent>",
+       "content-type": "application/pdf",
+       "content-md5": "<regex:[A-Za-z0-9+/]{22}==>"
+      }
+     }
+    ],
+    "result": {
+     "ok": true,
+     "kind": "json",
+     "value": {
+      "upload_id": "<prefix:upl_>",
+      "method": "PUT"
+     }
+    }
+   }
+  },
+  {
+   "id": "upload/purpose-and-type",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK"
+   },
+   "helper": {
+    "name": "upload_file",
+    "path": "$FILES/photo.jpg",
+    "purpose": "verification"
+   },
+   "expect": {
+    "requests": [
+     {
+      "body": {
+       "purpose": "verification",
+       "files": [
+        {
+         "file_name": "photo.jpg",
+         "content_type": "image/jpeg",
+         "byte_size": "<any>",
+         "checksum": "<present>",
+         "sha256": "<present>"
+        }
+       ]
+      }
+     },
+     {
+      "headers": {
+       "content-type": "image/jpeg"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "upload/no-client-headers-on-put",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "headers": {
+     "X-Trace": "trace-7"
+    }
+   },
+   "helper": {
+    "name": "upload_file",
+    "path": "$FILES/sample.pdf"
+   },
+   "expect": {
+    "requests": [
+     {
+      "headers": {
+       "x-trace": "trace-7"
+      }
+     },
+     {
+      "headers": {
+       "x-trace": "<absent>",
+       "authorization": "<absent>"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "upload/storage-refusal",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 0
+   },
+   "script": [
+    {
+     "status": 200,
+     "json": {
+      "object": "upload_list",
+      "uploads": [
+       {
+        "upload_id": "upl_11111111111111111111111111111111",
+        "url": "$MOCK/_storage/upl_11111111111111111111111111111111?X-Signature=mock",
+        "method": "PUT",
+        "headers": {
+         "Content-Type": "application/pdf"
+        },
+        "expires_at": "2026-12-01T10:05:00Z"
+       }
+      ]
+     }
+    },
+    {
+     "status": 403,
+     "headers": {
+      "content-type": "application/xml"
+     },
+     "text": "<Error><Code>AccessDenied</Code></Error>"
+    }
+   ],
+   "helper": {
+    "name": "upload_file",
+    "path": "$FILES/sample.pdf"
+   },
+   "expect": {
+    "request_count": 2,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "WidarError",
+      "status": 403,
+      "code": "upload_failed"
+     }
+    }
+   }
+  },
+  {
+   "id": "upload/storage-retried-on-5xx",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 2
+   },
+   "script": [
+    {
+     "status": 200,
+     "json": {
+      "object": "upload_list",
+      "uploads": [
+       {
+        "upload_id": "upl_22222222222222222222222222222222",
+        "url": "$MOCK/_storage/upl_22222222222222222222222222222222?X-Signature=mock",
+        "method": "PUT",
+        "headers": {
+         "Content-Type": "application/pdf"
+        },
+        "expires_at": "2026-12-01T10:05:00Z"
+       }
+      ]
+     }
+    },
+    {
+     "status": 503,
+     "headers": {
+      "retry-after-ms": "50"
+     },
+     "text": ""
+    }
+   ],
+   "helper": {
+    "name": "upload_file",
+    "path": "$FILES/sample.pdf"
+   },
+   "expect": {
+    "request_count": 3,
+    "result": {
+     "ok": true,
+     "value": {
+      "upload_id": "upl_22222222222222222222222222222222"
+     }
+    }
+   }
+  },
+  {
+   "id": "upload/plain-http-storage-refused",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK"
+   },
+   "script": [
+    {
+     "status": 200,
+     "json": {
+      "object": "upload_list",
+      "uploads": [
+       {
+        "upload_id": "upl_33333333333333333333333333333333",
+        "url": "http://storage.example.com/upl_33333333333333333333333333333333",
+        "method": "PUT",
+        "headers": {
+         "Content-Type": "application/pdf"
+        },
+        "expires_at": "2026-12-01T10:05:00Z"
+       }
+      ]
+     }
+    }
+   ],
+   "helper": {
+    "name": "upload_file",
+    "path": "$FILES/sample.pdf"
+   },
+   "expect": {
+    "request_count": 1,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "WidarError",
+      "code": "upload_failed"
+     }
+    }
+   }
+  },
+  {
+   "id": "upload/storage-unreachable-keeps-the-signature-out",
+   "about": "the storage cannot be reached: the error names the address without its query or fragment, so a signed address's signature never reaches a message",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 0
+   },
+   "script": [
+    {
+     "status": 200,
+     "json": {
+      "object": "upload_list",
+      "uploads": [
+       {
+        "upload_id": "upl_44444444444444444444444444444444",
+        "url": "$CLOSED/_storage/upl_44444444444444444444444444444444?X-Signature=fake-signature-0d1e2f&X-Expires=300#fake-signature-0d1e2f",
+        "method": "PUT",
+        "headers": {
+         "Content-Type": "application/pdf"
+        },
+        "expires_at": "2026-12-01T10:05:00Z"
+       }
+      ]
+     }
+    }
+   ],
+   "helper": {
+    "name": "upload_file",
+    "path": "$FILES/sample.pdf"
+   },
+   "expect": {
+    "request_count": 1,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "WidarError",
+      "code": "upload_failed",
+      "message": "<excludes:fake-signature-0d1e2f>"
+     }
+    }
+   }
+  },
+  {
+   "id": "upload/storage-address-with-a-second-at-keeps-the-user-out",
+   "about": "the storage address's user holds a second @: no error names the user, the password or the query",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 0
+   },
+   "script": [
+    {
+     "status": 200,
+     "json": {
+      "object": "upload_list",
+      "uploads": [
+       {
+        "upload_id": "upl_55555555555555555555555555555555",
+        "url": "http://agent-0d1e2f:pw@0d1e2f@127.0.0.1:9/_storage/upl_55555555555555555555555555555555?X-Signature=fake-signature-0d1e2f#fake-signature-0d1e2f",
+        "method": "PUT",
+        "headers": {
+         "Content-Type": "application/pdf"
+        },
+        "expires_at": "2026-12-01T10:05:00Z"
+       }
+      ]
+     }
+    }
+   ],
+   "helper": {
+    "name": "upload_file",
+    "path": "$FILES/sample.pdf"
+   },
+   "expect": {
+    "request_count": 1,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "WidarError",
+      "code": "upload_failed",
+      "message": "<excludes:0d1e2f>"
+     }
+    }
+   }
+  },
+  {
+   "id": "upload/storage-address-with-a-space-keeps-the-user-out",
+   "about": "the storage address's user holds a space, so the address does not parse: no error names any part of it past its scheme",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 0
+   },
+   "script": [
+    {
+     "status": 200,
+     "json": {
+      "object": "upload_list",
+      "uploads": [
+       {
+        "upload_id": "upl_55555555555555555555555555555555",
+        "url": "http://agent 0d1e2f:pw-0d1e2f@127.0.0.1:9/_storage/upl_55555555555555555555555555555555?X-Signature=fake-signature-0d1e2f",
+        "method": "PUT",
+        "headers": {
+         "Content-Type": "application/pdf"
+        },
+        "expires_at": "2026-12-01T10:05:00Z"
+       }
+      ]
+     }
+    }
+   ],
+   "helper": {
+    "name": "upload_file",
+    "path": "$FILES/sample.pdf"
+   },
+   "expect": {
+    "request_count": 1,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "WidarError",
+      "code": "upload_failed",
+      "message": "<excludes:0d1e2f>"
+     }
+    }
+   }
+  },
+  {
+   "id": "upload/storage-address-with-a-control-character-keeps-its-secrets-out",
+   "about": "the storage address holds a control character, so the address does not parse: no error names its user, password or query",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 0
+   },
+   "script": [
+    {
+     "status": 200,
+     "json": {
+      "object": "upload_list",
+      "uploads": [
+       {
+        "upload_id": "upl_55555555555555555555555555555555",
+        "url": "http://agent-0d1e2f:pw-0d1e2f@127.0.0.1:9/_storage/upl_55555555555555555555555555555555?X-Signature=fake\u007f-0d1e2f",
+        "method": "PUT",
+        "headers": {
+         "Content-Type": "application/pdf"
+        },
+        "expires_at": "2026-12-01T10:05:00Z"
+       }
+      ]
+     }
+    }
+   ],
+   "helper": {
+    "name": "upload_file",
+    "path": "$FILES/sample.pdf"
+   },
+   "expect": {
+    "request_count": 1,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "WidarError",
+      "code": "upload_failed",
+      "message": "<excludes:0d1e2f>"
+     }
+    }
+   }
+  },
+  {
+   "id": "upload/missing-file",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK"
+   },
+   "helper": {
+    "name": "upload_file",
+    "path": "$FILES/not-there.pdf"
+   },
+   "expect": {
+    "request_count": 0,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "ArgumentError"
+     }
+    }
+   }
+  },
+  {
+   "id": "content/marking-sends-the-bytes",
+   "about": "markings.create with a file: the bytes as sent, their type, the parameters in the query; the marked file and its ids come back",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK"
+   },
+   "script": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "image/jpeg",
+      "widar-mark-id": "mrk_1",
+      "widar-manifest-id": "mft_1",
+      "widar-timestamp-id": "tst_1"
+     },
+     "base64": "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA="
+    }
+   ],
+   "call": {
+    "operation": "markings.create",
+    "path": [],
+    "params": {
+     "system": "sys_1",
+     "label": "burn_in"
+    },
+    "options": {
+     "content_file": "$FILES/photo.jpg",
+     "content_type": "image/jpeg"
+    }
+   },
+   "expect": {
+    "request_count": 1,
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/v1/markings",
+      "query": {
+       "system": "sys_1",
+       "label": "burn_in"
+      },
+      "body": {
+       "$base64": "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA="
+      },
+      "headers": {
+       "content-type": "image/jpeg",
+       "authorization": "Bearer $KEY",
+       "idempotency-key": "<regex:[\\x21-\\x7e]{1,255}>"
+      }
+     }
+    ],
+    "result": {
+     "ok": true,
+     "kind": "binary",
+     "base64": "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=",
+     "content_type": "image/jpeg",
+     "headers": {
+      "widar-mark-id": "mrk_1",
+      "widar-manifest-id": "mft_1",
+      "widar-timestamp-id": "tst_1"
+     }
+    }
+   }
+  },
+  {
+   "id": "content/no-params-no-query",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK"
+   },
+   "call": {
+    "operation": "markings.create",
+    "path": [],
+    "params": null,
+    "options": {
+     "content_file": "$FILES/sample.pdf",
+     "content_type": "application/pdf"
+    }
+   },
+   "expect": {
+    "request_count": 1,
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/v1/markings",
+      "raw_query": "",
+      "body": {
+       "$base64": "JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCAyMDAgMTAwXSAvQ29udGVudHMgNCAwIFIgL1Jlc291cmNlcyA8PCAvRm9udCA8PCAvRjEgNSAwIFIgPj4gPj4gPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCA0OCA+PgpzdHJlYW0KQlQgL0YxIDEyIFRmIDIwIDUwIFRkIChDb25mb3JtYW5jZSBzYW1wbGUpIFRqIEVUCmVuZHN0cmVhbQplbmRvYmoKNSAwIG9iago8PCAvVHlwZSAvRm9udCAvU3VidHlwZSAvVHlwZTEgL0Jhc2VGb250IC9IZWx2ZXRpY2EgPj4KZW5kb2JqCnhyZWYKMCA2CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDAwOSAwMDAwMCBuIAowMDAwMDAwMDU4IDAwMDAwIG4gCjAwMDAwMDAxMTUgMDAwMDAgbiAKMDAwMDAwMDI0MSAwMDAwMCBuIAowMDAwMDAwMzM5IDAwMDAwIG4gCnRyYWlsZXIKPDwgL1NpemUgNiAvUm9vdCAxIDAgUiA+PgpzdGFydHhyZWYKNDA5CiUlRU9GCg=="
+      },
+      "headers": {
+       "content-type": "application/pdf"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "content/write-keeps-its-key-on-retry",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 2
+   },
+   "script": [
+    {
+     "status": 503,
+     "headers": {
+      "retry-after-ms": "50"
+     },
+     "json": {
+      "error": {
+       "code": "service_unavailable",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#service_unavailable"
+      }
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "image/jpeg",
+      "widar-mark-id": "mrk_2"
+     },
+     "base64": "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA="
+    }
+   ],
+   "call": {
+    "operation": "markings.create",
+    "path": [],
+    "params": {
+     "system": "sys_1"
+    },
+    "options": {
+     "content_file": "$FILES/photo.jpg",
+     "content_type": "image/jpeg",
+     "idempotency_key": "mark-7"
+    }
+   },
+   "expect": {
+    "request_count": 2,
+    "same_idempotency_key": true,
+    "requests": [
+     {
+      "body": {
+       "$base64": "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA="
+      },
+      "headers": {
+       "idempotency-key": "mark-7"
+      }
+     },
+     {
+      "body": {
+       "$base64": "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA="
+      }
+     }
+    ],
+    "result": {
+     "ok": true,
+     "kind": "binary",
+     "headers": {
+      "widar-mark-id": "mrk_2"
+     }
+    }
+   }
+  },
+  {
+   "id": "content/verification-of-a-url-is-json",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK"
+   },
+   "call": {
+    "operation": "verifications.create",
+    "path": [],
+    "params": {
+     "url": "https://example.com/a.png",
+     "scope": "all"
+    }
+   },
+   "expect": {
+    "request_count": 1,
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/v1/verifications",
+      "query": {},
+      "body": {
+       "url": "https://example.com/a.png",
+       "scope": "all"
+      },
+      "headers": {
+       "content-type": "<prefix:application/json>"
+      }
+     }
+    ],
+    "result": {
+     "ok": true,
+     "kind": "json",
+     "value": {
+      "operation": "verifications.create"
+     }
+    }
+   }
+  },
+  {
+   "id": "content/public-check-without-key",
+   "client": {
+    "base_url": "$MOCK"
+   },
+   "call": {
+    "operation": "public_verifications.create",
+    "path": [],
+    "params": {
+     "scope": "all"
+    },
+    "options": {
+     "content_file": "$FILES/photo.jpg",
+     "content_type": "image/jpeg"
+    }
+   },
+   "expect": {
+    "request_count": 1,
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/v1/public/verifications",
+      "query": {
+       "scope": "all"
+      },
+      "body": {
+       "$base64": "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA="
+      },
+      "headers": {
+       "authorization": "<absent>",
+       "content-type": "image/jpeg"
+      }
+     }
+    ],
+    "result": {
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "content/refused-on-a-read",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK"
+   },
+   "call": {
+    "operation": "systems.list",
+    "path": [],
+    "params": null,
+    "options": {
+     "content_file": "$FILES/photo.jpg",
+     "content_type": "image/jpeg"
+    }
+   },
+   "expect": {
+    "request_count": 0,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "ArgumentError"
+     }
+    }
+   }
+  },
+  {
+   "id": "content/mark-file",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK"
+   },
+   "script": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "image/jpeg",
+      "content-disposition": "attachment; filename=\"photo.jpg\"",
+      "widar-mark-id": "mrk_3",
+      "widar-manifest-id": "mft_3",
+      "widar-timestamp-id": "tst_3"
+     },
+     "base64": "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA="
+    }
+   ],
+   "helper": {
+    "name": "mark_file",
+    "path": "$FILES/photo.jpg",
+    "params": {
+     "system": "sys_1"
+    }
+   },
+   "expect": {
+    "request_count": 1,
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/v1/markings",
+      "query": {
+       "system": "sys_1"
+      },
+      "body": {
+       "$base64": "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA="
+      },
+      "headers": {
+       "content-type": "image/jpeg",
+       "idempotency-key": "<present>"
+      }
+     }
+    ],
+    "result": {
+     "ok": true,
+     "kind": "binary",
+     "base64": "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=",
+     "content_type": "image/jpeg",
+     "file_name": "photo.jpg",
+     "headers": {
+      "widar-mark-id": "mrk_3",
+      "widar-manifest-id": "mft_3",
+      "widar-timestamp-id": "tst_3"
+     }
+    }
+   }
+  },
+  {
+   "id": "content/verify-file",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK"
+   },
+   "helper": {
+    "name": "verify_file",
+    "path": "$FILES/sample.pdf",
+    "params": {
+     "scope": "own",
+     "system": "sys_1"
+    }
+   },
+   "expect": {
+    "request_count": 1,
+    "requests": [
+     {
+      "method": "POST",
+      "path": "/v1/verifications",
+      "query": {
+       "scope": "own",
+       "system": "sys_1"
+      },
+      "body": {
+       "$base64": "JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCAyMDAgMTAwXSAvQ29udGVudHMgNCAwIFIgL1Jlc291cmNlcyA8PCAvRm9udCA8PCAvRjEgNSAwIFIgPj4gPj4gPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCA0OCA+PgpzdHJlYW0KQlQgL0YxIDEyIFRmIDIwIDUwIFRkIChDb25mb3JtYW5jZSBzYW1wbGUpIFRqIEVUCmVuZHN0cmVhbQplbmRvYmoKNSAwIG9iago8PCAvVHlwZSAvRm9udCAvU3VidHlwZSAvVHlwZTEgL0Jhc2VGb250IC9IZWx2ZXRpY2EgPj4KZW5kb2JqCnhyZWYKMCA2CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDAwOSAwMDAwMCBuIAowMDAwMDAwMDU4IDAwMDAwIG4gCjAwMDAwMDAxMTUgMDAwMDAgbiAKMDAwMDAwMDI0MSAwMDAwMCBuIAowMDAwMDAwMzM5IDAwMDAwIG4gCnRyYWlsZXIKPDwgL1NpemUgNiAvUm9vdCAxIDAgUiA+PgpzdGFydHhyZWYKNDA5CiUlRU9GCg=="
+      },
+      "headers": {
+       "content-type": "application/pdf",
+       "idempotency-key": "<present>"
+      }
+     }
+    ],
+    "result": {
+     "ok": true,
+     "kind": "json",
+     "value": {
+      "operation": "verifications.create"
+     }
+    }
+   }
+  },
+  {
+   "id": "content/mark-file-missing",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK"
+   },
+   "helper": {
+    "name": "mark_file",
+    "path": "$FILES/not-there.png",
+    "params": {
+     "system": "sys_1"
+    }
+   },
+   "expect": {
+    "request_count": 0,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "ArgumentError"
+     }
+    }
+   }
+  }
+ ]
+}

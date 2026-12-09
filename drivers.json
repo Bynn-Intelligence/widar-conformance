@@ -1,0 +1,42 @@
+{
+  "python": {
+    "dir": "python",
+    "build": "(test -x .venv/bin/python || uv venv -q --python 3.12 .venv) && (.venv/bin/python -c 'import widar' 2>/dev/null || uv pip install -q --python .venv/bin/python -e .)",
+    "run": ".venv/bin/python -u conformance/driver.py"
+  },
+  "typescript": {
+    "dir": "typescript",
+    "build": "(test -d node_modules || npm install --no-audit --no-fund --silent) && npx tsc -p .",
+    "run": "node conformance/driver.mjs"
+  },
+  "go": {
+    "dir": "go",
+    "build": "go build -o bin/driver ./conformance/driver",
+    "run": "./bin/driver"
+  },
+  "ruby": {
+    "dir": "ruby",
+    "build": "ruby -c lib/widar/client.rb >/dev/null",
+    "run": "ruby conformance/driver.rb"
+  },
+  "rust": {
+    "dir": "rust",
+    "build": "CARGO_TARGET_DIR=${WIDAR_SDK_TARGET_DIR:-$PWD/target} CARGO_BUILD_JOBS=4 cargo build -q --example conformance_driver",
+    "run": "${WIDAR_SDK_TARGET_DIR:-$PWD/target}/debug/examples/conformance_driver"
+  },
+  "java": {
+    "dir": "java",
+    "build": "rm -rf out && javac -Xlint:all,-serial -Werror -d out/main $(find src/main/java -name '*.java') && javac -d out/conformance -cp out/main conformance/*.java",
+    "run": "java -cp out/main:out/conformance Driver"
+  },
+  "dotnet": {
+    "dir": "dotnet",
+    "build": "DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 dotnet build conformance/Driver/Driver.csproj -c Release -o out -nologo -v q",
+    "run": "DOTNET_CLI_TELEMETRY_OPTOUT=1 dotnet out/Driver.dll"
+  },
+  "php": {
+    "dir": "php",
+    "build": "(command -v php >/dev/null && php -l src/Core.php >/dev/null) || docker run --rm -v \"$PWD\":/app:ro -w /app php:8.3-cli sh -c 'for f in src/*.php conformance/*.php; do php -l $f >/dev/null || exit 1; done'",
+    "run": "command -v php >/dev/null && exec php conformance/driver.php || exec docker run --rm -i -e WIDAR_API_KEY -e WIDAR_BASE_URL -e WIDAR_FORWARD_HOST=host.docker.internal -v \"$PWD\":/app:ro -v \"$WIDAR_CONFORMANCE_FIXTURES\":\"$WIDAR_CONFORMANCE_FIXTURES\":ro -w /app php:8.3-cli php conformance/driver.php"
+  }
+}

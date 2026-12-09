@@ -1,0 +1,887 @@
+{
+ "cases": [
+  {
+   "id": "error/400",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 0
+   },
+   "script": [
+    {
+     "status": 400,
+     "headers": {
+      "x-request-id": "req_case_400"
+     },
+     "json": {
+      "error": {
+       "code": "invalid_request",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#invalid_request",
+       "issues": [
+        {
+         "path": [
+          "scope"
+         ],
+         "message": "The scope is own or all."
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.get",
+    "path": [
+     "sys_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "request_count": 1,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "BadRequestError",
+      "status": 400,
+      "code": "invalid_request",
+      "message": "Something was refused.",
+      "request_id": "req_case_400",
+      "doc_url": "https://widar.com/docs/errors#invalid_request",
+      "issues": [
+       {
+        "path": [
+         "scope"
+        ],
+        "message": "The scope is own or all."
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "error/401",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 0
+   },
+   "script": [
+    {
+     "status": 401,
+     "headers": {
+      "x-request-id": "req_case_401"
+     },
+     "json": {
+      "error": {
+       "code": "invalid_api_key",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#invalid_api_key"
+      }
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.get",
+    "path": [
+     "sys_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "request_count": 1,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "AuthenticationError",
+      "status": 401,
+      "code": "invalid_api_key",
+      "message": "Something was refused.",
+      "request_id": "req_case_401",
+      "doc_url": "https://widar.com/docs/errors#invalid_api_key"
+     }
+    }
+   }
+  },
+  {
+   "id": "error/402",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 0
+   },
+   "script": [
+    {
+     "status": 402,
+     "headers": {
+      "x-request-id": "req_case_402"
+     },
+     "json": {
+      "error": {
+       "code": "plan_required",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#plan_required",
+       "details": {
+        "plan_url": "https://widar.com/pricing"
+       }
+      }
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.get",
+    "path": [
+     "sys_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "request_count": 1,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "InsufficientCreditError",
+      "status": 402,
+      "code": "plan_required",
+      "message": "Something was refused.",
+      "request_id": "req_case_402",
+      "doc_url": "https://widar.com/docs/errors#plan_required",
+      "details": {
+       "plan_url": "https://widar.com/pricing"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "error/403",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 0
+   },
+   "script": [
+    {
+     "status": 403,
+     "headers": {
+      "x-request-id": "req_case_403"
+     },
+     "json": {
+      "error": {
+       "code": "key_scope_denied",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#key_scope_denied"
+      }
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.get",
+    "path": [
+     "sys_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "request_count": 1,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "PermissionDeniedError",
+      "status": 403,
+      "code": "key_scope_denied",
+      "message": "Something was refused.",
+      "request_id": "req_case_403",
+      "doc_url": "https://widar.com/docs/errors#key_scope_denied"
+     }
+    }
+   }
+  },
+  {
+   "id": "error/404",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 0
+   },
+   "script": [
+    {
+     "status": 404,
+     "headers": {
+      "x-request-id": "req_case_404"
+     },
+     "json": {
+      "error": {
+       "code": "not_found",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#not_found"
+      }
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.get",
+    "path": [
+     "sys_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "request_count": 1,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "NotFoundError",
+      "status": 404,
+      "code": "not_found",
+      "message": "Something was refused.",
+      "request_id": "req_case_404",
+      "doc_url": "https://widar.com/docs/errors#not_found"
+     }
+    }
+   }
+  },
+  {
+   "id": "error/409",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 0
+   },
+   "script": [
+    {
+     "status": 409,
+     "headers": {
+      "x-request-id": "req_case_409"
+     },
+     "json": {
+      "error": {
+       "code": "system_not_live",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#system_not_live"
+      }
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.get",
+    "path": [
+     "sys_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "request_count": 1,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "ConflictError",
+      "status": 409,
+      "code": "system_not_live",
+      "message": "Something was refused.",
+      "request_id": "req_case_409",
+      "doc_url": "https://widar.com/docs/errors#system_not_live"
+     }
+    }
+   }
+  },
+  {
+   "id": "error/413",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 0
+   },
+   "script": [
+    {
+     "status": 413,
+     "headers": {
+      "x-request-id": "req_case_413"
+     },
+     "json": {
+      "error": {
+       "code": "content_too_large",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#content_too_large"
+      }
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.get",
+    "path": [
+     "sys_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "request_count": 1,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "RequestTooLargeError",
+      "status": 413,
+      "code": "content_too_large",
+      "message": "Something was refused.",
+      "request_id": "req_case_413",
+      "doc_url": "https://widar.com/docs/errors#content_too_large"
+     }
+    }
+   }
+  },
+  {
+   "id": "error/415",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 0
+   },
+   "script": [
+    {
+     "status": 415,
+     "headers": {
+      "x-request-id": "req_case_415"
+     },
+     "json": {
+      "error": {
+       "code": "content_type_not_supported",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#content_type_not_supported"
+      }
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.get",
+    "path": [
+     "sys_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "request_count": 1,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "WidarError",
+      "status": 415,
+      "code": "content_type_not_supported",
+      "message": "Something was refused.",
+      "request_id": "req_case_415",
+      "doc_url": "https://widar.com/docs/errors#content_type_not_supported"
+     }
+    }
+   }
+  },
+  {
+   "id": "error/422",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 0
+   },
+   "script": [
+    {
+     "status": 422,
+     "headers": {
+      "x-request-id": "req_case_422"
+     },
+     "json": {
+      "error": {
+       "code": "invalid_value",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#invalid_value",
+       "issues": [
+        {
+         "path": [
+          "value"
+         ],
+         "message": "A date is YYYY-MM-DD."
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.get",
+    "path": [
+     "sys_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "request_count": 1,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "ValidationError",
+      "status": 422,
+      "code": "invalid_value",
+      "message": "Something was refused.",
+      "request_id": "req_case_422",
+      "doc_url": "https://widar.com/docs/errors#invalid_value",
+      "issues": [
+       {
+        "path": [
+         "value"
+        ],
+        "message": "A date is YYYY-MM-DD."
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "error/423",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 0
+   },
+   "script": [
+    {
+     "status": 423,
+     "headers": {
+      "x-request-id": "req_case_423"
+     },
+     "json": {
+      "error": {
+       "code": "locked",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#locked"
+      }
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.get",
+    "path": [
+     "sys_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "request_count": 1,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "WidarError",
+      "status": 423,
+      "code": "locked",
+      "message": "Something was refused.",
+      "request_id": "req_case_423",
+      "doc_url": "https://widar.com/docs/errors#locked"
+     }
+    }
+   }
+  },
+  {
+   "id": "error/500",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 0
+   },
+   "script": [
+    {
+     "status": 500,
+     "headers": {
+      "x-request-id": "req_case_500"
+     },
+     "json": {
+      "error": {
+       "code": "internal_error",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#internal_error"
+      }
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.get",
+    "path": [
+     "sys_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "request_count": 1,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "ServerError",
+      "status": 500,
+      "code": "internal_error",
+      "message": "Something was refused.",
+      "request_id": "req_case_500",
+      "doc_url": "https://widar.com/docs/errors#internal_error"
+     }
+    }
+   }
+  },
+  {
+   "id": "error/429-retry-after",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 0
+   },
+   "script": [
+    {
+     "status": 429,
+     "headers": {
+      "retry-after": "3",
+      "retry-after-ms": "2500"
+     },
+     "json": {
+      "error": {
+       "code": "rate_limited",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#rate_limited"
+      }
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.list",
+    "path": [],
+    "params": null
+   },
+   "expect": {
+    "request_count": 1,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "RateLimitError",
+      "status": 429,
+      "code": "rate_limited",
+      "retry_after": 2.5
+     }
+    }
+   }
+  },
+  {
+   "id": "error/503-retry-after-seconds",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 0
+   },
+   "script": [
+    {
+     "status": 503,
+     "headers": {
+      "retry-after": "7"
+     },
+     "json": {
+      "error": {
+       "code": "service_unavailable",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#service_unavailable"
+      }
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.list",
+    "path": [],
+    "params": null
+   },
+   "expect": {
+    "request_count": 1,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "ServiceUnavailableError",
+      "status": 503,
+      "code": "service_unavailable",
+      "retry_after": 7.0
+     }
+    }
+   }
+  },
+  {
+   "id": "error/502-not-json",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 0
+   },
+   "script": [
+    {
+     "status": 502,
+     "headers": {
+      "content-type": "text/html"
+     },
+     "text": "<html>bad gateway</html>"
+    }
+   ],
+   "call": {
+    "operation": "systems.list",
+    "path": [],
+    "params": null
+   },
+   "expect": {
+    "request_count": 1,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "ServerError",
+      "status": 502,
+      "code": null,
+      "message": "<present>"
+     }
+    }
+   }
+  },
+  {
+   "id": "error/empty-message",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 0
+   },
+   "script": [
+    {
+     "status": 404,
+     "json": {
+      "error": {
+       "code": "not_found",
+       "doc_url": "https://widar.com/docs/errors#not_found"
+      }
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.get",
+    "path": [
+     "sys_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "NotFoundError",
+      "message": "",
+      "code": "not_found"
+     }
+    }
+   }
+  },
+  {
+   "id": "error/no-retry-after-is-null",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 0
+   },
+   "script": [
+    {
+     "status": 429,
+     "json": {
+      "error": {
+       "code": "rate_limited",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#rate_limited"
+      }
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.list",
+    "path": [],
+    "params": null
+   },
+   "expect": {
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "RateLimitError",
+      "retry_after": null
+     }
+    }
+   }
+  },
+  {
+   "id": "error/redirect-not-followed",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 0
+   },
+   "script": [
+    {
+     "status": 302,
+     "headers": {
+      "location": "$MOCK/v1/keys"
+     },
+     "text": ""
+    }
+   ],
+   "call": {
+    "operation": "systems.list",
+    "path": [],
+    "params": null
+   },
+   "expect": {
+    "request_count": 1,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "WidarError",
+      "status": 302
+     }
+    }
+   }
+  },
+  {
+   "id": "error/connection-refused",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$CLOSED",
+    "max_retries": 0
+   },
+   "call": {
+    "operation": "systems.list",
+    "path": [],
+    "params": null
+   },
+   "expect": {
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "APIConnectionError",
+      "status": null,
+      "request_id": null
+     }
+    }
+   }
+  },
+  {
+   "id": "error/connection-refused-keeps-the-query-out",
+   "about": "the API cannot be reached: the error names no query, so a signed address sent as a parameter never reaches a message",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$CLOSED",
+    "max_retries": 0
+   },
+   "call": {
+    "operation": "systems.list",
+    "path": [],
+    "params": {
+     "cursor": "https://storage.example.com/a.png?X-Signature=fake-signature-0d1e2f"
+    }
+   },
+   "expect": {
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "APIConnectionError",
+      "message": "<excludes:fake-signature-0d1e2f>"
+     }
+    }
+   }
+  },
+  {
+   "id": "error/connection-refused-keeps-the-user-out",
+   "about": "the API cannot be reached at a base URL with a user and password: the error names neither",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "http://agent-0d1e2f:pw-0d1e2f@127.0.0.1:9",
+    "max_retries": 0
+   },
+   "call": {
+    "operation": "systems.list",
+    "path": [],
+    "params": {
+     "cursor": "fake-signature-0d1e2f"
+    }
+   },
+   "expect": {
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "APIConnectionError",
+      "message": "<excludes:0d1e2f>"
+     }
+    }
+   }
+  },
+  {
+   "id": "error/timeout",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 0,
+    "timeout": 0.5
+   },
+   "script": [
+    {
+     "delay": 2,
+     "status": 200,
+     "json": {
+      "object": "list"
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.list",
+    "path": [],
+    "params": null
+   },
+   "expect": {
+    "request_count": 1,
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "APITimeoutError",
+      "status": null
+     }
+    },
+    "max_elapsed": 1.8
+   }
+  },
+  {
+   "id": "error/subclass-of-base",
+   "about": "every error the SDK raises is the base class too",
+   "client": {
+    "api_key": "$KEY",
+    "base_url": "$MOCK",
+    "max_retries": 0
+   },
+   "script": [
+    {
+     "status": 404,
+     "json": {
+      "error": {
+       "code": "not_found",
+       "message": "Something was refused.",
+       "doc_url": "https://widar.com/docs/errors#not_found"
+      }
+     }
+    }
+   ],
+   "call": {
+    "operation": "systems.get",
+    "path": [
+     "sys_1"
+    ],
+    "params": null
+   },
+   "expect": {
+    "result": {
+     "ok": false,
+     "error": {
+      "class": "NotFoundError",
+      "is_base": true
+     }
+    }
+   }
+  }
+ ]
+}
